@@ -130,7 +130,6 @@ var SpitSystem = (function () {
                     h.paralyzeTimer = 60;
                     h.vx = 0;
                     h.vy = 0;
-                    if (ECOSIM.nnEnabled) h._justParalyzed = true;
                     ECOSIM.SFX.play('ice', h.x, h.y);
                 }
             });

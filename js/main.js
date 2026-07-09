@@ -21,6 +21,9 @@ var ECOSIM_APP = (function () {
      var _lastStats = {};
      var _maxGenCache = 0;
      var _maxGenTick = 0;
+     var _sfxFrame = 0;
+     var _genomeSums = [];
+     var _sharedGenomeSums = [];
     function serializeCreature(c) {
         return {
             x: c.x, y: c.y, vx: c.vx, vy: c.vy,
@@ -386,7 +389,6 @@ var ECOSIM_APP = (function () {
             return new Promise(function (r) { setTimeout(r, wait); });
         }).then(function () {
             var el = document.getElementById('loading');
-            var needsUserGesture = window.location.protocol !== 'file:';
             function fadeOutLoading() {
                 if (!el) { loop(); return; }
                 loop();
@@ -396,7 +398,7 @@ var ECOSIM_APP = (function () {
                 });
                 el.classList.add('closing');
             }
-            if (needsUserGesture && el) {
+            if (el) {
                 var loadingText = document.getElementById('loading-text');
                 var startBtn = document.getElementById('start-btn');
                 if (loadingText) loadingText.style.display = 'none';
@@ -471,7 +473,8 @@ var ECOSIM_APP = (function () {
         var expected = ECOSIM.SNN_IDX.INPUT_HIDDEN_COUNT + ECOSIM.SNN_IDX.HIDDEN_SPECIES_COUNT;
         if (genome.length > expected) genome.length = expected;
         else if (genome.length < expected) return;
-        var sums = new Array(expected);
+        var sums = _genomeSums;
+        sums.length = expected;
         for (var i = 0; i < expected; i++) sums[i] = 0;
         var count = 0;
         for (var i = 0; i < creatures.length; i++) {
@@ -495,7 +498,8 @@ var ECOSIM_APP = (function () {
         var expected = ECOSIM.SNN_IDX.HIDDEN_SHARED_COUNT;
         if (genome.length > expected) genome.length = expected;
         else if (genome.length < expected) return;
-        var sums = new Array(expected);
+        var sums = _sharedGenomeSums;
+        sums.length = expected;
         for (var i = 0; i < expected; i++) sums[i] = 0;
         var cnt = 0;
         var start = ECOSIM.SNN_IDX.INPUT_HIDDEN_COUNT + ECOSIM.SNN_IDX.HIDDEN_SPECIES_COUNT;
@@ -548,25 +552,20 @@ var ECOSIM_APP = (function () {
             if (!c.alive || !c.brain) return;
             var deltaEnergy = c.energy - c._lastEnergy;
             var rwd = deltaEnergy * 0.5;
-            if (c.energy <= 0) rwd -= 1.0;
-            if (c.pack && c.pack.leader && c.pack.leader !== c) {
-                var dx = c.pack.leader.x - c.x;
-                var dy = c.pack.leader.y - c.y;
-                if (dx * dx + dy * dy < 10000) rwd += 0.1;
-            }
-            if (c.creatureType === 'herbivore' && c._closestDanger && c._closestDanger.dist < 200) rwd -= 0.2;
-            var _closestPrey = null;
-            for (var vi = 0; vi < c.vision.length; vi++) {
-                if (c.vision[vi].type === c.preyType && (!_closestPrey || c.vision[vi].dist < _closestPrey.dist)) _closestPrey = c.vision[vi];
-            }
-            if (_closestPrey && _closestPrey.dist < 50) rwd += 0.2;
             if (c._justMated) { c._justMated = false; rwd += 1.0; }
-            if (c._justAte) { c._justAte = false; rwd += 0.5; }
-            if (c._justAteFull) { c._justAteFull = false; rwd += 0.1; }
-            if (c._justShared) { c._justShared = false; rwd += 0.5; }
-            if (c._hitBoundary) { c._hitBoundary = false; rwd -= 0.2; }
-            if (c._justParalyzed) { c._justParalyzed = false; rwd -= 0.2; }
-            if (c._trailDmgReward) { delete c._trailDmgReward; rwd += 0.2; }
+            if (c.creatureType === 'herbivore' && c._closestDanger && c._closestDanger.dist < 100) rwd -= 0.1;
+            if (c.pack && c.pack.leader && c.pack.leader !== c) {
+                var ldx = c.pack.leader.x - c.x;
+                var ldy = c.pack.leader.y - c.y;
+                var lDist = Math.sqrt(ldx * ldx + ldy * ldy);
+                if (lDist > 0) {
+                    var speed = Math.sqrt(c.vx * c.vx + c.vy * c.vy);
+                    if (speed > 0.1) {
+                        var dot = (c.vx / speed) * (ldx / lDist) + (c.vy / speed) * (ldy / lDist);
+                        rwd += dot * 0.1;
+                    }
+                }
+            }
             c._lastReward = Math.max(-1, Math.min(1, rwd));
             c.brain.setReward(c._lastReward);
             c._lastEnergy = c.energy;
@@ -649,13 +648,14 @@ var ECOSIM_APP = (function () {
             ECOSIM.SpitSystem.buildGrid(world);
             _updateRewards();
             _updateHerbivores(dt);
-            _averageGenome('herbivore', dt);
+            if (_sfxFrame % 5 === 0) _averageGenome('herbivore', dt);
             ECOSIM.TrailSystem.update(world.herbivores, dt);
             _updateCarnivores(dt);
-            _averageGenome('carnivore', dt);
-            _averageSharedGenome(dt);
-            ECOSIM.SFX.startLoop('bg_loop', 'bg', 0, 0, function () { return 1; });
-            ECOSIM.SFX.startLoop('wind_bg', 'wind', ECOSIM.Renderer.cam.x, ECOSIM.Renderer.cam.y, ECOSIM.SFX._audibleWind);
+            if (_sfxFrame % 5 === 0) _averageGenome('carnivore', dt);
+            if (_sfxFrame % 5 === 0) _averageSharedGenome(dt);
+            if (!ECOSIM.SFX._loops['bg_loop']) ECOSIM.SFX.startLoop('bg_loop', 'bg', 0, 0, function () { return 1; });
+            _sfxFrame++;
+            if (_sfxFrame % 10 === 0) ECOSIM.SFX.startLoop('wind_bg', 'wind', ECOSIM.Renderer.cam.x, ECOSIM.Renderer.cam.y, ECOSIM.SFX._audibleWind);
             ECOSIM.SFX.tick(dt);
             ECOSIM.Physics.step(world.herbivores, world.food, world.carnivores, world.W, world.H);
             _processFights(dt);
@@ -1053,10 +1053,6 @@ var ECOSIM_APP = (function () {
                     delete c._lastReward;
                     delete c._nnSocial;
                     delete c._nnFight;
-                    delete c._justMated;
-                    delete c._justAte;
-                    delete c._hitBoundary;
-                    delete c._justParalyzed;
                 }
                 for (var i = 0; i < world.carnivores.length; i++) {
                     var p = world.carnivores[i];
@@ -1066,10 +1062,6 @@ var ECOSIM_APP = (function () {
                     delete p._lastReward;
                     delete p._nnSocial;
                     delete p._nnFight;
-                    delete p._justMated;
-                    delete p._justAte;
-                    delete p._hitBoundary;
-                    delete p._justParalyzed;
                 }
             }
         });

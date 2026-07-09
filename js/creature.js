@@ -299,11 +299,6 @@ CreatureConstructor.prototype.update = function (dt, world) {
         this._nnFight = nnOut[ECOSIM.SNN_IDX.FIGHT];
         this._nnEatCarry = nnOut[ECOSIM.SNN_IDX.EAT_CARRY];
     } else {
-        if (this.brain) {
-            this._justMated = false;
-            this._hitBoundary = false;
-            this._justParalyzed = false;
-        }
         if (bestPrey) {
             var preyAngle = Math.atan2(bestPrey.y - this.y, bestPrey.x - this.x);
             var diff = ECOSIM.normalizeAngle(preyAngle - this.angle);
@@ -352,7 +347,6 @@ CreatureConstructor.prototype.update = function (dt, world) {
         if (this.energy < eatThreshold) {
             this.energy = Math.min(100, this.energy + this.carryingFood);
             this.carryingFood = 0;
-            this._justAte = true;
         } else if (this.pack) {
             var members = [this.pack.leader, this.pack.partner];
             for (var mi = 0; mi < this.pack.children.length; mi++) members.push(this.pack.children[mi]);
@@ -363,7 +357,6 @@ CreatureConstructor.prototype.update = function (dt, world) {
                 if (dx * dx + dy * dy < 3600) {
                     mem.energy = Math.min(100, mem.energy + this.carryingFood);
                     this.carryingFood = 0;
-                    this._justShared = true;
                     break;
                 }
             }

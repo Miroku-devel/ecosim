@@ -20,13 +20,17 @@ var TrailSystem = (function () {
     return {
      _trails: null,
      _creatureMap: null,
+     _grid: null,
+     _active: null,
     trailWidth: 10,
     init: function () {
         this._trails = [];
         this._creatureMap = {};
     },
     update: function (herbivores, dt) {
-        var active = {};
+        var active = this._active;
+        if (!active) active = this._active = {};
+        for (var key in active) delete active[key];
         for (var i = 0; i < herbivores.length; i++) {
             var c = herbivores[i];
             if (!c.alive) continue;
@@ -40,10 +44,11 @@ var TrailSystem = (function () {
             active[String(id)] = true;
             var trail = this._trails[id];
             var specialActive;
+            var dangerNear = c._closestDanger && c._closestDanger.dist < 100;
             if (ECOSIM.nnEnabled && c.brain) {
-                specialActive = c._nnSocial > 0.5 ? 1 : 0;
+                specialActive = c._nnSocial > 0.5 && dangerNear ? 1 : 0;
             } else {
-                specialActive = c._closestDanger ? 1 : 0;
+                specialActive = dangerNear ? 1 : 0;
             }
             if (c.specials.indexOf('trail') >= 0 && specialActive && c.paralyzeTimer <= 0) {
                 ECOSIM.SFX.startLoop('trail_' + id, 'trail', c.x, c.y, undefined);
@@ -91,7 +96,9 @@ var TrailSystem = (function () {
     trailDamage: 0.8,
     applyDamage: function (world, dt) {
         var cellSize = 30;
-        var grid = {};
+        var grid = this._grid;
+        if (!grid) grid = this._grid = {};
+        for (var key in grid) delete grid[key];
         var ts = this;
         ts.forEachTrail(function (trail, creature) {
             if (creature.specials.indexOf('trail') < 0) return;
@@ -141,13 +148,12 @@ var TrailSystem = (function () {
                             var prog = j / (n - 1);
                             var w = tailW + (headW - tailW) * prog;
                             var collisionR = w + carn.currentSize;
-                            if (distSq < collisionR * collisionR) {
-                                carn.energy = Math.max(0, carn.energy - TrailSystem.trailDamage * dt);
-                                carn.poisonTimer = Math.max(carn.poisonTimer || 0, 30);
-                                if (carn.energy <= 0) { carn.killedBy = creature; carn.energy = 0; }
-                                creature._trailDmgReward = true;
-                                hit = true;
-                            }
+                                if (distSq < collisionR * collisionR) {
+                                    carn.energy = Math.max(0, carn.energy - TrailSystem.trailDamage * dt);
+                                    carn.poisonTimer = Math.max(carn.poisonTimer || 0, 30);
+                                    if (carn.energy <= 0) { carn.killedBy = creature; carn.energy = 0; }
+                                    hit = true;
+                                }
                         }
                     }
                 }

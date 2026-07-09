@@ -181,11 +181,6 @@ var Physics = (function () {
             } else {
                 entity.energy = newEnergy;
             }
-            if (wasHungry) {
-                entity._justAte = true;
-            } else {
-                entity._justAteFull = true;
-            }
         } else {
             entity.carryingFood += gain;
         }
@@ -244,7 +239,6 @@ var Physics = (function () {
                 c.vx -= nx * repelForce;
                 c.vy -= ny * repelForce;
                 repelled = true;
-                if (ECOSIM.nnEnabled) c._hitBoundary = true;
             } else {
                 var innerBoundary = boundary - repelZone;
                 if (distSq > innerBoundary * innerBoundary) {

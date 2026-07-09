@@ -129,7 +129,7 @@ Carnivores with `special = 1` can fire ice projectiles at nearby herbivores:
 ### Poison Trail (Herbivore)
 
 Herbivores with `special = 1` leave a damaging trail when moving:
-- Activated when `SOCIAL` output is active
+- Activated when danger is nearby (< 100 units) and `SOCIAL` output is active
 - Trail persists for 60 ticks after deactivation
 - Max length: 80 points
 - Damage: 0.8 energy per tick to carnivores that touch it

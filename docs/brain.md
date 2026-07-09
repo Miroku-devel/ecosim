@@ -118,13 +118,8 @@ Each frame, a reward value is computed per creature:
 |-------|--------|
 | Energy change | delta * 0.5 |
 | Mating | +1.0 |
-| Eating | +0.5 |
-| Sharing food | +0.5 |
-| Dying | -1.0 |
-| Boundary hit | -0.2 |
-| Paralyzed | -0.2 |
-| Near pack leader | +0.1 |
-| Near prey | +0.2 |
+| Herbivore: danger nearby (< 100 units) | -0.1 |
+| Pack member: moving towards leader | dot * 0.1 |
 
 Reward is clamped to [-1, 1].
 
@@ -156,7 +151,7 @@ Three weight arrays are shared across all creatures of a species:
 
 ### Genome Evolution
 
-Every tick, all living creatures' synapse weights are averaged. The species genome moves toward this average:
+Every 5 ticks, all living creatures' synapse weights are averaged. The species genome moves toward this average:
 ```
 genome += (average - genome) * (1 - pow(0.995, dt))
 ```

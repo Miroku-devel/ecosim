@@ -79,7 +79,7 @@ var SpitSystem = (function () {
             if (world.poison.length >= CONST.MAX_POISON) return;
             var shouldSpit;
             if (ECOSIM.nnEnabled && carnivore.brain) {
-                shouldSpit = Math.random() < carnivore._nnSocial;
+                shouldSpit = carnivore._nnSocial > 0.5 && Math.random() < this.releaseChance;
             } else {
                 shouldSpit = Math.random() < this.releaseChance;
             }

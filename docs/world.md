@@ -124,7 +124,7 @@ Carnivores with `special = 1` can fire ice projectiles at nearby herbivores:
 - Speed: 6
 - Lifetime: 120 ticks
 - On hit: paralyzes herbivore for 60 ticks
-- NN: probability based on `_nnSocial` output; rule-based: 3% chance per tick
+- SNN: gated by `_nnSocial > 0.5`, firing rate capped at 3% per tick; rule-based: 3% chance per tick
 
 ### Poison Trail (Herbivore)
 

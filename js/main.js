@@ -341,7 +341,7 @@ var ECOSIM_APP = (function () {
         setupInput();
         setupUI();
         nnEnabled = localStorage.getItem(CONST.NN_KEY) === '1';
-        dom.bNN.textContent = nnEnabled ? 'NN: On' : 'NN: Off';
+        dom.bNN.textContent = nnEnabled ? 'SNN: On' : 'SNN: Off';
         dom.bNN.classList.toggle('on', nnEnabled);
         ECOSIM.nnEnabled = nnEnabled;
         dom.nnControls.classList.toggle('show', nnEnabled);
@@ -457,7 +457,7 @@ var ECOSIM_APP = (function () {
         dom.bFpsCap.textContent = 'FPS: Off';
         dom.bFpsCap.classList.remove('on');
         nnEnabled = false;
-        dom.bNN.textContent = 'NN: Off';
+        dom.bNN.textContent = 'SNN: Off';
         dom.bNN.classList.remove('on');
         dom.nnControls.classList.remove('show');
         ECOSIM.nnEnabled = false;
@@ -1013,7 +1013,7 @@ var ECOSIM_APP = (function () {
         });
         dom.bNN.addEventListener('click', function () {
             nnEnabled = !nnEnabled;
-            this.textContent = nnEnabled ? 'NN: On' : 'NN: Off';
+            this.textContent = nnEnabled ? 'SNN: On' : 'SNN: Off';
             this.classList.toggle('on', nnEnabled);
             ECOSIM.nnEnabled = nnEnabled;
             dom.nnControls.classList.toggle('show', nnEnabled);

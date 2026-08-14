@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://miroku-devel.github.io/ecosim/">
-    <img src="https://img.shields.io/badge/Live-Demo-blue" alt="Live Demo">
+    <img src="https://img.shields.io/badge/play_the_simulation-blue?style=for-the-badge&labelColor=green" alt="Play the Simulation">
   </a>
 </p>
 
